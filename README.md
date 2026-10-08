@@ -13,7 +13,7 @@ Repository created in Lecture 1.
 ## Dataset overview
 
 * **Title:** Electroencephalogram and eye-gaze datasets for robot-assisted surgery performance evaluation
-* **Source / URL:** [PhysioNet (v1.0.0)](https://physionet.org/content/eeg-eye-gaze-data/1.0.0/)[cite: 4, 6]
+* **Source / URL:** [PhysioNet (v1.0.0)](https://physionet.org/content/eeg-eye-gaze-data/1.0.0/)
 * **Access type:** Open access (Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International)
 * **Records:** 25 participants across 27 robotic surgery tasks (da Vinci simulator), comprising 1,636 EEG recordings and 1,559 eye-gaze tracking files.
 
