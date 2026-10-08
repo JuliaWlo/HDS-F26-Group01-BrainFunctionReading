@@ -216,3 +216,24 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ADDED FOR THE SPECIFIC PROJECT
+
+# Ignore all local raw downloads
+data/raw/
+raw/
+
+# Ignore heavy physiological signal files
+*.edf
+*.dat
+*.hea
+*.atr
+*.rec
+
+# Ignore partial or interrupted downloads
+*.part
+*.download
+
+# Ignore raw CSV files in data/raw (allow processed tables)
+data/raw/*.csv
+data/raw/**/*.csv
