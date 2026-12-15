@@ -62,13 +62,13 @@ def detect_flat_channels(raw, win_s = 5):
     return flat_channels
 
 
-def filter_reref_ica(raw, flat_channels):
-    """Apply notch filter, zero-phase bandpass, CAR, and 1 Hz-fitted ICA."""
+def filter_and_rereference(raw, flat_channels):
+    """Apply notch filter, zero-phase bandpass and CAR."""
     raw_clean = raw.copy()
-    raw_clean.info["bads"] = flat_channels # Exclude flat channels from CAR and ICA
+    raw_clean.info["bads"] = flat_channels # Exclude flat channels
     
     # Notch filter at 60 Hz and its harmonics
-    raw_clean.notch_filter(freqs=[60, 120, 180, 240], picks="all", verbose=False)
+    raw_clean.notch_filter(freqs=[60, 120, 180, 240], picks="eeg", verbose=False)
 
     # Band-pass filter
     raw_clean.filter(
@@ -77,35 +77,23 @@ def filter_reref_ica(raw, flat_channels):
         method='iir',
         iir_params=dict(order=2, ftype='butter'),
         phase="zero",
-        picks="all",
+        picks="eeg",
         verbose=False)
 
     # Common Average Reference (CAR)
     raw_clean.set_eeg_reference("average", projection=False, verbose=False)
 
-    # ICA for ocular artifact removal
-    ica = mne.preprocessing.ICA(n_components=20, random_state=42, max_iter="auto", verbose=False)
-    ica.fit(raw_clean.copy().filter(l_freq=1.0, h_freq=None, verbose=False))
+    return raw_clean
 
-    # Detect blink/ocular components using frontal channels
-    eog_proxies = [ch for ch in ("FP1", "FP2") if ch in raw_clean.ch_names and ch not in raw_clean.info["bads"]]
-    eog_indices = []
-    if eog_proxies:
-        eog_indices, _ = ica.find_bads_eog(raw_clean, ch_name=eog_proxies, verbose=False)
-        ica.exclude = eog_indices
-        raw_clean = ica.apply(raw_clean, verbose=False)
-    else:
-        print("Fp1 and Fp2 are both unusable, ICA was not applied")
-    return raw_clean, [int(i) for i in eog_indices]
 
 def preprocess_eeg(edf_path):
     """Run the full EEG preprocessing pipeline on an EDF file and return cleaned data in µV."""
     raw = load_and_clean_channels(edf_path)
     flat_channels = detect_flat_channels(raw)
-    raw_clean, ica_excluded = filter_reref_ica(raw, flat_channels)
+    raw_clean = filter_and_rereference(raw, flat_channels)
 
     data_uv = raw_clean.get_data() * 1e6 # Convert from volts µV
     fs = float(raw_clean.info["sfreq"])
     ch_names = raw_clean.ch_names
 
-    return data_uv, fs, ch_names, flat_channels, ica_excluded
+    return data_uv, fs, ch_names, flat_channels
