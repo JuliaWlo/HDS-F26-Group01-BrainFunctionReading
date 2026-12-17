@@ -1,6 +1,8 @@
 import numpy as np
 from scipy import signal
 
+trapezoid = getattr(np, "trapezoid", None) or np.trapz # to avoid problems with certain versions of numpy
+
 # Our heuristic thresholds for window rejection (the original paper uses visual inspection)
 BURST_FACTOR = 3 # we consider that a channel-window is a burst if its std > 3 x that channel's median std
 BURST_CHANNEL_FRACTION = 0.1 # a window is rejected if more than 10 % of active channels have a burst
@@ -58,7 +60,7 @@ BANDS = {
     "alpha": (8.0, 12.0),
     "beta": (13.0, 35.0),
 }
-TOTAL_BAND = (1.0, 40.0)
+TOTAL_BAND = (4.0, 35.0)
 
 def compute_band_powers(clean_windows, fs):
     """Compute mean absolute and relative band powers (Theta, Alpha, Beta) per active channel."""
