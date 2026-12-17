@@ -4,25 +4,107 @@
 - Julia
 - Mariana
 
-## Project topic / Research question
-To be decided
+## Project topic and research question
 
-## Project status
-Repository created in Lecture 1.
+**Topic:** Brain function reading in robot-assisted surgery: age, performance and cognitive workload.
+
+We reproduce part of the analysis of Shadpour et al. (2023), *Brain dynamics and cognitive workload in robot-assisted surgery across the lifespan*, npj Aging ([paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC10558559)), using the open PhysioNet dataset described below. We focus on two da Vinci simulator tasks: **Match board 2** (task ID 5) and **Match board 3** (task ID 6).
+
+**Research question:** To what extent do participant age, task performance and physiological markers of cognitive workload correlate during simulated robot-assisted surgical tasks?
+
+The paper reports that older participants tend to perform worse and report higher subjective workload (SURG-TLX), and links these differences to EEG activity. The released dataset contains no SURG-TLX ratings, so we cannot reproduce the questionnaire side of the study. Instead, we ask whether the relationships can be observed with physiological signals alone, and we split the question into four parts:
+
+1. **Age and performance:** is older age associated with a lower performance score in each task, and is the size of the association comparable to the paper (age vs performance, r = -0.40 in Match board 2 and r = -0.14 in Match board 3)?
+2. **Workload markers:** do an EEG marker (frontal theta / parietal alpha power ratio) and eye-gaze markers (e.g. pupil diameter) change with age and with performance? These markers act as a proxy for the SURG-TLX workload score.
+3. **Prediction:** can performance be predicted from age, from physiological features or from both, evaluated without data leakage (cross-validation grouped by participant) and compared with a mean-only baseline?
+4. **Subgroups and bias:** are the associations and the prediction errors similar in younger and older participants (median split by age)?
+
 
 ## Dataset overview
 
 * **Title:** Electroencephalogram and eye-gaze datasets for robot-assisted surgery performance evaluation
 * **Source / URL:** [PhysioNet (v1.0.0)](https://physionet.org/content/eeg-eye-gaze-data/1.0.0/)
 * **Access type:** Open access (Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International)
-* **Records:** 25 participants across 27 robotic surgery tasks (da Vinci simulator), comprising 1,636 EEG recordings and 1,559 eye-gaze tracking files.
+* **Records:** participants performing 27 robotic surgery tasks (da Vinci simulator), comprising 1,636 EEG recordings and 1,559 eye-gaze tracking files.
+* **Our subset (Match board 2 and 3):** 25 participants (the paper reports 26), 207 trials, of which 197 have EEG, 173 have eye-gaze data and 163 have both. Ages 20-67 (mean 35.5, median 33).
 
 ### Modalities and signal specifications
-* **EEG modalities:** 128-channel EEG acquired via AntNeuro headset (`.edf` format).
-* **Eye-Gaze tracking:** Binocular gaze tracking collected with Tobii eyeglasses (`.csv` format).
+* **EEG modalities:** EEG acquired via AntNeuro headset (`.edf` format) at 500 Hz. Each file has 124 EEG channels plus EOG channels (4, or 2 bipolar ones in 25 files); channels are selected by name because their order differs between files. The paper excludes 8 channels (F8, POz, AF4, AF8, F6, FC3, M1, M2), leaving 116.
+* **Eye-Gaze tracking:** Binocular gaze tracking collected with Tobii eyeglasses (`.csv` format) at 50 Hz.
 
 ### Annotations and labels
-* **Performance scores:** Task performance score (scale: 0–100) per try/task, along with participant demographics (age, gender, dominant hand) in `PerformanceScores.csv`.
+* **Performance scores:** Task performance score (scale: 0-100) per try/task, along with participant demographics (age, gender, dominant hand) in `PerformanceScores.csv`.
 * **Task structure:** 27 tasks spanning 6 da Vinci Skills Simulator modules.
 * **Eye movement categories:** Fixation (1), Saccade (2), Eye not found / unknown (0 or 3).
-* **Experience levels:** Robot-assisted surgery (RAS) experience classified into novice (0h), <100h, ~500h, and expert (>1000h).
+* **Experience levels:** the dataset page describes robot-assisted surgery (RAS) experience from novice (0 h) to expert (>1000 h), but `PerformanceScores.csv` has no experience column, so experience cannot be used in our analysis. There is also no SURG-TLX questionnaire.
+
+### Data access
+Raw data are not stored in this repository (see `data/README.md`). Download `PerformanceScores.csv` and `Table1.csv` from the PhysioNet page into `data/raw/`, then run:
+
+```bash
+python src/download.py   # downloads the EEG/eye files listed in data/processed/manifest.csv
+```
+
+## Repository structure
+
+```
+notebooks/        01_signal_reading, 02_manifest_cohort, 03_eeg_preprocessing (exploration and justification)
+src/              download.py, eeg_preprocessing.py, eeg_features.py, pipeline.py, subgroup_analysis.py
+data/processed/   manifest.csv, download_log.csv, eeg_features.csv (derived tables, no raw signals)
+results/          figures and tables regenerated by the scripts
+```
+
+## Methods
+
+1. **Cohort manifest** (notebook 2): trials of tasks 5 and 6 joined with participant metadata and header-only EDF checks (sampling rate, channels, units).
+2. **EEG preprocessing** (`src/eeg_preprocessing.py`): removal of EOG and the 8 channels excluded in the paper, detection of near-flat channels, notch 60/120/180/240 Hz; zero-phase Butterworth band-pass 0.2-249 Hz (order 2 forward-backward, about 24 dB/octave), common average reference excluding flat channels. No ocular-artefact correction is applied (see "Differences from the paper").
+3. **Spectral features** (`src/eeg_features.py`): 5 s non-overlapping windows, automatic rejection of windows with amplitude bursts, Welch PSD, band power by trapezoidal integration (theta 4-8, alpha 8-12, beta 13-35 Hz), relative power with respect to 4-35 Hz (own choice: 1-4 Hz delta would dominate the total), frontal and parietal averages and the frontal-theta / parietal-alpha ratio.
+4. **Statistics**: one row per participant and task (attempts averaged), Pearson correlation with 95 % CI (Fisher z) and Spearman as sensitivity analysis.
+5. **Subgroup analysis** (`src/subgroup_analysis.py`): median split by age, n per subgroup, group comparison (Mann-Whitney, Cohen's d), within-group correlations and, once the models exist, error per subgroup.
+
+## How to reproduce
+
+```bash
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python src/download.py                              # raw data (needs internet access to PhysioNet)
+python run_project.py --output-dir results          # EEG features, QC figures and subgroup analysis
+```
+
+Without raw data, the tables and figures can be regenerated from the derived tables in `data/processed/`:
+
+```bash
+python run_project.py --from-features --output-dir results
+```
+
+With Docker:
+
+```bash
+docker build -t hds-eeg .
+docker run --rm -v "$(pwd)/results:/app/results" hds-eeg # from derived tables
+docker run --rm -v "$(pwd)/data:/app/data" -v "$(pwd)/results:/app/results" hds-eeg --output-dir results # from raw data
+```
+
+## Results
+
+_To be completed once the correlation and modelling steps are finished._ Preliminary (n = 25, attempts averaged): age vs performance r = -0.39 (p = 0.053) in Match board 2 and r = -0.16 (p = 0.44) in Match board 3, in the same direction and of similar size to the paper (-0.40 and -0.14).
+
+## Differences from the paper
+
+- The paper corrects artefacts with blind source separation and topographical PCA (ASA software) plus visual inspection. We explored ICA (MNE-Python) but did not use it: it gave mixing-matrix instability warnings, the number of components that worked varied between recordings and ocular components were not identified consistently. The final pipeline has no ICA, and artefacts are handled only by an automatic window-rejection rule (std > 3x the channel median in more than 10 % of active channels). This rule can miss blinks that affect only a few frontal channels, which may inflate frontal theta.
+- The surface Laplacian is not applied.
+- Artefacts were inspected visually in the paper; we use automatic rules (5 s windows, std > 3x median, > 10 % of channels, near-flat channel rule). These thresholds are our own choices.
+- The paper uses 1 s Kaiser windows with 50 % overlap and we use Welch with 2 s Hann segments.
+- No gamma band, no SURG-TLX (EEG ratio as proxy), 25 instead of 26 participants.
+
+## Limitations
+
+- Small sample (n = 25): a correlation needs |r| >= 0.40 to reach p < 0.05, so non-significant results are not evidence of no association.
+- EDF units are labelled mV but the amplitudes are doubtful; only relative power and ratios are interpreted.
+- Many central/parietal channels near the reference are nearly flat, so the parietal average is mostly right-sided.
+- Blinks that are not caught by the window rule may bias frontal theta (the numerator of our workload proxy).
+- Age and experience are confounded in the original study and experience is not available here.
+
+## Licence and citation
+
+Code: see `LICENSE`. Data: CC BY-NC-SA 4.0 (PhysioNet).
