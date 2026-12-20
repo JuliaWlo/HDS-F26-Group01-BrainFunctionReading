@@ -1,6 +1,7 @@
 """EEG feature extraction and diagnostic figures."""
 
 from pathlib import Path
+from unittest import result
 
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -122,7 +123,7 @@ def make_figures(features_df: pd.DataFrame, figures_dir: Path) -> None:
     plt.close(fig)
 
 
-#Eye gaze reading
+###Eye gaze reading
 
 def _resolve_eye_csv_path(metadata: pd.Series, eye_dir: Path, record_id: str) -> Path | None:
     """Find the eye-gaze CSV path from manifest columns or fallback naming in eye_dir."""
@@ -153,7 +154,7 @@ def build_eye_features(
     participants: list[int] | None = None,
     limit: int | None = None,
     eeg_features_csv: Path | None = None,
-    default_fs: float = 120.0,
+    default_fs: float = 50.0,
 ) -> pd.DataFrame:
     """Extract eye-gaze features from recordings in the manifest and save one row per trial."""
     manifest_path = Path(manifest_path)
@@ -164,127 +165,75 @@ def build_eye_features(
         raise FileNotFoundError(f"Manifest not found: {manifest_path}")
 
     manifest = pd.read_csv(manifest_path)
-    if "record_id" not in manifest.columns or "participant_id" not in manifest.columns:
-        raise ValueError("Manifest is missing required columns: ['participant_id', 'record_id']")
-
-    eye_manifest = manifest.copy()
+    missing_columns = {"record_id", "participant_id", "eye_duration_s"} - set(manifest.columns)
+    if missing_columns:
+        raise ValueError(f"Manifest is missing columns: {sorted(missing_columns)}")
+    
+        # only trials with an eye-gaze file (34 trials have none: "eye not listed")
+    eye_manifest = manifest.loc[manifest["eye_duration_s"].notna()].copy()
     if participants:
         eye_manifest = eye_manifest[eye_manifest["participant_id"].isin(participants)]
-
     if limit is not None:
         if limit < 1:
             raise ValueError("--limit must be at least 1")
         eye_manifest = eye_manifest.head(limit)
-
     if eye_manifest.empty:
         raise ValueError("No eye-gaze recordings selected from the manifest.")
-
-    eeg_durations: dict[str, float] = {}
-    if eeg_features_csv is not None and Path(eeg_features_csv).exists():
-        eeg_df = pd.read_csv(eeg_features_csv)
-        if "record_id" in eeg_df.columns:
-            dur_col = next(
-                (c for c in ("eeg_duration_s", "duration_s", "trial_duration_s") if c in eeg_df.columns),
-                None,
-            )
-            if dur_col is not None:
-                for _, erow in eeg_df.dropna(subset=["record_id", dur_col]).iterrows():
-                    eeg_durations[str(erow["record_id"])] = float(erow[dur_col])
-            elif "n_windows_total" in eeg_df.columns:
-                for _, erow in eeg_df.dropna(subset=["record_id", "n_windows_total"]).iterrows():
-                    eeg_durations[str(erow["record_id"])] = float(erow["n_windows_total"]) * 5.0
-
-    rows = []
-    errors = []
-
+    
+    rows, errors = [], []
     for position, (_, metadata) in enumerate(eye_manifest.iterrows(), start=1):
         record_id = str(metadata["record_id"])
         eye_path = _resolve_eye_csv_path(metadata, eye_dir=eye_dir, record_id=record_id)
-
         print(f"Processing eye {position}/{len(eye_manifest)}: {record_id}", flush=True)
-
         if eye_path is None or not eye_path.exists():
             errors.append({"record_id": record_id, "error": f"Eye-gaze CSV not found in {eye_dir}"})
             continue
-
         try:
-            fs_val = default_fs
-            for fs_col in ("eye_fs_hz", "gaze_fs_hz", "fs_eye"):
-                if fs_col in metadata.index and pd.notna(metadata[fs_col]):
-                    fs_val = float(metadata[fs_col])
-                    break
-
-            eeg_dur = eeg_durations.get(record_id)
-            if eeg_dur is None:
-                for d_col in ("eeg_duration_s", "duration_s"):
-                    if d_col in metadata.index and pd.notna(metadata[d_col]):
-                        eeg_dur = float(metadata[d_col])
-                        break
-
-            features = load_and_extract_eye_features(
-                eye_csv_path=eye_path,
-                fs=fs_val,
-                eeg_duration_s=eeg_dur,
-            )
-
+            eeg_dur = metadata["eeg_duration_s"] if "eeg_duration_s" in metadata.index and pd.notna(metadata["eeg_duration_s"]) else None
+            features = load_and_extract_eye_features(eye_path, fs=default_fs, eeg_duration_s=eeg_dur)
             row = {col: metadata[col] for col in METADATA_COLUMNS if col in metadata.index}
             row["record_id"] = record_id
             row["eye_filename"] = eye_path.name
             row.update(features)
             rows.append(row)
-
         except Exception as exc:
             errors.append({"record_id": record_id, "error": f"{type(exc).__name__}: {exc}"})
-
+    
     output_csv.parent.mkdir(parents=True, exist_ok=True)
-    if rows:
-        result = pd.DataFrame(rows)
-        result.to_csv(output_csv, index=False)
-    else:
-        result = pd.DataFrame()
-
+    result = pd.DataFrame(rows)
+    result.to_csv(output_csv, index=False)
     errors_path = output_csv.with_name("eye_preprocessing_errors.csv")
     pd.DataFrame(errors, columns=["record_id", "error"]).to_csv(errors_path, index=False)
-
     print(f"Saved {len(result)} eye feature rows to {output_csv}")
     print(f"Saved eye preprocessing log to {errors_path}")
-
     if errors:
-        raise RuntimeError(f"{len(errors)} eye-gaze recordings failed - {errors_path}")
-
+        raise RuntimeError(f"{len(errors)} eye-gaze recordings failed - see {errors_path}")
     return result
 
 
 def make_eye_figures(features_df: pd.DataFrame, figures_dir: Path) -> None:
     figures_dir = Path(figures_dir)
     figures_dir.mkdir(parents=True, exist_ok=True)
-
     if features_df.empty:
         raise ValueError("Cannot create eye figures from an empty feature table.")
 
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4))
+    fig, axes = plt.subplots(1, 4, figsize=(18, 4))
+    axes[0].hist(features_df["eye_missing_pct"].dropna(), bins=20, edgecolor="black")
+    axes[0].set(title="Invalid eye-gaze samples per trial", xlabel="Missing data (%)", ylabel="Trials")
 
-    missing = features_df["eye_missing_pct"].dropna()
-    if not missing.empty:
-        axes[0].hist(missing, bins=20, edgecolor="black")
-    axes[0].set_title("Invalid / missing eye-gaze samples per trial")
-    axes[0].set_xlabel("Missing data (%)")
-    axes[0].set_ylabel("Number of trials")
-
-    if "pupil_mean" in features_df.columns and "task_id" in features_df.columns:
-        valid = features_df.dropna(subset=["pupil_mean", "task_id"])
-        if not valid.empty:
-            valid.boxplot(column="pupil_mean", by="task_id", ax=axes[1])
-            axes[1].set_title("Mean pupil diameter by task")
-            axes[1].set_xlabel("Task ID")
-            axes[1].set_ylabel("Pupil diameter")
+    valid = features_df.dropna(subset=["pupil_mean"])
+    for ax, task in zip(axes[1:2], [None]):
+        if valid.empty:
+            ax.text(0.5, 0.5, "No valid pupil values", ha="center"); ax.set_axis_off()
         else:
-            axes[1].text(0.5, 0.5, "No valid pupil values", ha="center")
-            axes[1].set_axis_off()
-    else:
-        axes[1].set_axis_off()
-
-    fig.suptitle("")
+            data = [g["pupil_mean"].values for _, g in valid.groupby("task_id")]
+            ax.boxplot(data, tick_labels=[f"task {t}" for t, _ in valid.groupby("task_id")])
+            ax.set(title="Mean pupil diameter by task", ylabel="Pupil diameter (mm)")
+    if not valid.empty:
+        axes[2].scatter(valid["fixation_rate_hz"], valid["saccade_rate_hz"], s=12, alpha=0.6)
+        axes[2].set(title="Fixation vs saccade rate", xlabel="Fixations / s", ylabel="Saccades / s")
+        axes[3].scatter(valid["age"], valid["pupil_mean"], s=12, alpha=0.6)
+        axes[3].set(title="Pupil diameter vs age (trials)", xlabel="Age (years)", ylabel="Mean pupil (mm)")
     fig.tight_layout()
     fig.savefig(figures_dir / "eye_qc_and_features.png", dpi=150)
     plt.close(fig)
