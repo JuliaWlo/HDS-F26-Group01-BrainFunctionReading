@@ -20,17 +20,12 @@ def parse_args():
         default=Path("data/raw/EEG"),
         help="Directory containing raw .edf recordings (default: data/raw/EEG).",
     )
-
-
     parser.add_argument(
-
         "--eye-dir",
         type=Path,
         default=Path("data/raw/Eye"),
         help="Directory containing raw eye-gaze CSV recordings (default: data/raw/Eye).",
     )
-
-
     parser.add_argument(
         "--output-dir",
         type=Path,

@@ -7,11 +7,10 @@ import pandas as pd
 
 from src.eeg_features import extract_trial_features
 from src.eeg_preprocessing import preprocess_eeg
+from src.eye_features import load_and_extract_eye_features
 
 
 METADATA_COLUMNS = ("record_id", "participant_id", "age", "gender", "task_id", "attempt", "score", "n_eog")
-
-from src.eye_features import load_and_extract_eye_features
 
 
 def build_eeg_features(manifest_path, edf_dir, output_csv, participants, limit):
@@ -125,7 +124,6 @@ def make_figures(features_df: pd.DataFrame, figures_dir: Path) -> None:
 
 #Eye gaze reading
 
-
 def _resolve_eye_csv_path(metadata: pd.Series, eye_dir: Path, record_id: str) -> Path | None:
     """Find the eye-gaze CSV path from manifest columns or fallback naming in eye_dir."""
     for col in ("eye_path", "eye_csv", "eye_file", "gaze_path", "gaze_csv"):
@@ -181,7 +179,6 @@ def build_eye_features(
     if eye_manifest.empty:
         raise ValueError("No eye-gaze recordings selected from the manifest.")
 
-    # Optional lookup of EEG durations so eye-gaze duration mismatches can be aligned
     eeg_durations: dict[str, float] = {}
     if eeg_features_csv is not None and Path(eeg_features_csv).exists():
         eeg_df = pd.read_csv(eeg_features_csv)
@@ -246,11 +243,11 @@ def build_eye_features(
     else:
         result = pd.DataFrame()
 
-    errors_path = output_csv.with_name("eye_processing_errors.csv")
+    errors_path = output_csv.with_name("eye_preprocessing_errors.csv")
     pd.DataFrame(errors, columns=["record_id", "error"]).to_csv(errors_path, index=False)
 
     print(f"Saved {len(result)} eye feature rows to {output_csv}")
-    print(f"Saved eye processing log to {errors_path}")
+    print(f"Saved eye preprocessing log to {errors_path}")
 
     if errors:
         raise RuntimeError(f"{len(errors)} eye-gaze recordings failed - {errors_path}")
@@ -259,7 +256,6 @@ def build_eye_features(
 
 
 def make_eye_figures(features_df: pd.DataFrame, figures_dir: Path) -> None:
-    """Save missing-data and pupil-diameter diagnostic figures."""
     figures_dir = Path(figures_dir)
     figures_dir.mkdir(parents=True, exist_ok=True)
 
