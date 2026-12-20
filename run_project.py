@@ -1,7 +1,7 @@
 import argparse
 from pathlib import Path
 from src.pipeline import build_eeg_features, make_figures, build_eye_features, make_eye_figures
-from src import subgroup_analysis
+from src import subgroup_analysis, fusion, correlations, modeling, cohort_audit
 
 
 def parse_args():
@@ -86,6 +86,18 @@ def main():
 
     # subgroup analysis needs only the manifest and the feature table
     subgroup_analysis.run(args.manifest, feature_csv, args.output_dir)
+    
+    # cohort audit (T4) needs only the manifest
+    cohort_audit.run_cohort_audit(args.manifest, args.output_dir)
+    
+    # fusion (T9), correlations (T11) and leak-free models (T12-T13) need the EEG and eye-gaze feature tables
+    if eye_feature_csv.exists():
+        multimodal_csv = args.output_dir / "multimodal_features.csv"
+        fusion.run(args.manifest, feature_csv, eye_feature_csv, multimodal_csv)
+        correlations.run(multimodal_csv, args.output_dir)
+        modeling.run(multimodal_csv, args.output_dir)
+    else:
+        print(f"Skipping fusion, correlations and models: {eye_feature_csv} not found.")
 
 
 if __name__ == "__main__":
