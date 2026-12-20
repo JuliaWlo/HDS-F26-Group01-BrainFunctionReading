@@ -1,0 +1,5 @@
+task,group,n_participants,age_mean,score_mean,score_sd,marker_mean,marker_sd,n_with_marker
+Match board 2,older (> 33 y),12,44.833,70.71,14.482,,,0
+Match board 2,younger (<= 33 y),13,26.923,79.282,11.656,1.693,,1
+Match board 3,older (> 33 y),12,44.833,59.638,11.165,,,0
+Match board 3,younger (<= 33 y),13,26.923,62.452,12.295,,,0

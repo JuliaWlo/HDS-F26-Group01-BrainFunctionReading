@@ -1,6 +1,6 @@
 import argparse
 from pathlib import Path
-from src.pipeline import build_eeg_features, make_figures
+from src.pipeline import build_eeg_features, make_figures, build_eye_features, make_eye_figures
 from src import subgroup_analysis
 
 
@@ -20,6 +20,17 @@ def parse_args():
         default=Path("data/raw/EEG"),
         help="Directory containing raw .edf recordings (default: data/raw/EEG).",
     )
+
+
+    parser.add_argument(
+
+        "--eye-dir",
+        type=Path,
+        default=Path("data/raw/Eye"),
+        help="Directory containing raw eye-gaze CSV recordings (default: data/raw/Eye).",
+    )
+
+
     parser.add_argument(
         "--output-dir",
         type=Path,
@@ -53,6 +64,7 @@ def main():
 
     if args.from_features:
         feature_csv = Path("data/processed/eeg_features.csv")
+        eye_feature_csv = Path("data/processed/eye_features.csv")
     else:
         feature_csv = args.output_dir / "eeg_features.csv"
         df_features = build_eeg_features(
@@ -63,6 +75,19 @@ def main():
             limit=args.limit,
         )
         make_figures(features_df=df_features, figures_dir=args.output_dir / "figures")
+
+        eye_feature_csv = args.output_dir / "eye_features.csv"
+        if args.eye_dir.exists():
+            df_eye = build_eye_features(
+                manifest_path=args.manifest,
+                eye_dir=args.eye_dir,
+                output_csv=eye_feature_csv,
+                participants=args.participants,
+                limit=args.limit,
+                eeg_features_csv=feature_csv,
+            )
+            if not df_eye.empty:
+                make_eye_figures(features_df=df_eye, figures_dir=args.output_dir / "figures")
 
     # subgroup analysis needs only the manifest and the feature table
     subgroup_analysis.run(args.manifest, feature_csv, args.output_dir)
