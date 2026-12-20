@@ -1,0 +1,2 @@
+n_participants,n_total_trials,trials_per_participant_mean,trials_per_participant_min,trials_per_participant_max,age_mean,age_std,paired_eeg_and_eye,missing_eeg,missing_eye
+25,207,8.28,4,20,35.52,12.189886518476426,207,0,0
