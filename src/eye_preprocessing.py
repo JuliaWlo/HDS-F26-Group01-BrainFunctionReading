@@ -1,123 +1,76 @@
+"""
+Preprocessed (Tobii Pro Glasses, 50 Hz, 20 columns, already smoothed by Tobii)
+``eye_movement_type``: 0 = unknown, 1 = fixation, 2 = saccade, 3 = eyes not found (blink / tracking loss)
+    -> 0 and 3 are "invalid"/"NaN"
+"""
+import warnings
+
 from pathlib import Path
 import numpy as np
 import pandas as pd
 
+EYE_FS_HZ = 50.0
 INVALID_GAZE_CODES = (0, 3)
+FIXATION, SACCADE = 1, 2
+EYE_COLUMNS = [
+    "gaze_x", "gaze_y", "gaze3d_x", "gaze3d_y", "gaze3d_z",
+    "gaze_dir_l_x", "gaze_dir_l_y", "gaze_dir_l_z",
+    "gaze_dir_r_x", "gaze_dir_r_y", "gaze_dir_r_z",
+    "pupil_pos_l_x", "pupil_pos_l_y", "pupil_pos_l_z",
+    "pupil_pos_r_x", "pupil_pos_r_y", "pupil_pos_r_z",
+    "pupil_diam_l", "pupil_diam_r", "eye_movement_type",
+]
 
-def find_column(df: pd.DataFrame, candidates: list[str]) -> str | None:
-    lower_map = {col.lower(): col for col in df.columns}
-    for cand in candidates:
-        if cand.lower() in lower_map:
-            return lower_map[cand.lower()]
-    return None
+def load_eye_csv(eye_csv_path) -> pd.DataFrame:
+    """Read an eye-gaze CSV (with or without header) and name its 20 columns."""
+    path = Path(eye_csv_path)
+    if not path.exists() or path.stat().st_size == 0:
+        raise FileNotFoundError(f"Eye CSV file not found or empty: {path}")
+    with open(path) as handle:
+        has_header = any(ch.isalpha() for ch in handle.readline())
+    df = pd.read_csv(path, header=0 if has_header else None)
+    if df.shape[1] != len(EYE_COLUMNS):
+        raise ValueError(f"{path.name}: expected {len(EYE_COLUMNS)} columns, got {df.shape[1]}")
+    df.columns = EYE_COLUMNS
+    return df.apply(pd.to_numeric, errors="coerce")
 
+def preprocess_eye_df(df: pd.DataFrame, fs: float = EYE_FS_HZ, eeg_duration_s: float | None = None) -> dict:
+    """Mask invalid samples, align the duration with the EEG recording and return clean signals.
 
-def load_eye_csv(eye_csv_path: Path) -> pd.DataFrame:
-    eye_csv_path = Path(eye_csv_path)
-    if not eye_csv_path.exists() or eye_csv_path.stat().st_size == 0:
-        raise FileNotFoundError(f"Eye CSV file not found: {eye_csv_path}")
-    return pd.read_csv(eye_csv_path)
+    Returns a dict with ``pupil`` (n,), ``xyz`` (n, 3), ``code`` (n,) (invalid samples = 0), ``valid`` (n,)
+    plus durations. Nothing is interpolated: invalid samples stay NaN.
+    """
+    raw_duration_s = len(df) / fs
+    work = df
+    if eeg_duration_s is not None and eeg_duration_s > 0:
+        # eye and EEG are not sample-aligned (no sync information); the eye log is only cut when longer
+        work = df.iloc[: int(round(eeg_duration_s * fs))]
+    n = len(work)
+    duration_diff_s = (eeg_duration_s - raw_duration_s) if eeg_duration_s else np.nan  # >0: eye shorter than EEG
 
+    if n == 0:
+        return {"n_samples": 0, "duration_s": 0.0, "raw_duration_s": raw_duration_s, "duration_diff_s": duration_diff_s,
+                "missing_pct": 100.0, "pupil": np.empty(0), "xyz": np.empty((0, 3)),
+                "code": np.empty(0, dtype=int), "valid": np.empty(0, dtype=bool)}
 
-def compute_duration_s(df: pd.DataFrame, time_col: str | None, fs: float) -> float:
-    if time_col is not None and len(df) > 1:
-        t = pd.to_numeric(df[time_col], errors="coerce").dropna()
-        if len(t) > 1:
-            span = float(t.iloc[-1] - t.iloc[0])
-            # Convert to seconds
-            if span > 1e4 and t.diff().median() > 1.0:
-                span = span / 1000.0
-            if span > 0:
-                return span
-    return max(len(df) / fs, 1e-6)
+    code = work["eye_movement_type"].to_numpy(dtype=float)
+    invalid = np.isnan(code) | np.isin(code, INVALID_GAZE_CODES)
 
-def trim_to_eeg_duration(
-        df: pd.DataFrame,
-        time_col: str | None,
-        eeg_duration_s: float | None,
-        fs: float,
-) -> pd.DataFrame:
-    if eeg_duration_s is None or eeg_duration_s <= 0 or df.empty:
-        return df
+    pupils = work[["pupil_diam_l", "pupil_diam_r"]].to_numpy(dtype=float, copy=True)
+    pupils[pupils <= 0] = np.nan
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        pupil = np.nanmean(pupils, axis=1)  # mean of both eyes, falls back to one eye; NaN if both missing
+    xyz = work[["gaze3d_x", "gaze3d_y", "gaze3d_z"]].to_numpy(dtype=float, copy=True)
 
-    if time_col is not None:
-        t = pd.to_numeric(df[time_col], errors="coerce")
-        valid_t = t.dropna()
-        if not valid_t.empty:
-            t0 = float(valid_t.iloc[0])
-            rel_t = t - t0
-            if float(valid_t.iloc[-1] - t0) > eeg_duration_s * 50:
-                rel_t = rel_t / 1000.0
-            trimmed = df.loc[rel_t <= eeg_duration_s]
-            if not trimmed.empty:
-                return trimmed
+    invalid |= np.isnan(xyz).any(axis=1)  # a sample without a 3D gaze point is unusable for gaze features
+    pupil = np.where(invalid, np.nan, pupil)
+    xyz = np.where(invalid[:, None], np.nan, xyz)
+    code_clean = np.where(invalid, 0, code).astype(int)
 
-    max_samples = int(eeg_duration_s * fs)
-    return df.iloc[:max_samples] if max_samples > 0 else df
+    return {"n_samples": n, "duration_s": n / fs, "raw_duration_s": raw_duration_s,
+            "duration_diff_s": duration_diff_s, "missing_pct": round(100.0 * invalid.mean(), 2),
+            "pupil": pupil, "xyz": xyz, "code": code_clean, "valid": ~invalid}
 
-def preprocess_eye_df(
-        df: pd.DataFrame,
-        fs: float,
-        eeg_duration_s: float | None = None,
-) -> pd.DataFrame:
-    time_col = find_column(df, ["timestamp_s", "time_s", "timestamp", "time", "t"])
-    code_col = find_column(df, ["gaze_code", "validity", "status", "eye_validity", "code"])
-    pupil_col = find_column(df, ["pupil_diameter", "pupil", "pupil_mm", "diameter"])
-    gx_col = find_column(df, ["gaze_x", "x", "gaze_3d_x", "por_x"])
-    gy_col = find_column(df, ["gaze_y", "y", "gaze_3d_y", "por_y"])
-    gz_col = find_column(df, ["gaze_z", "z", "gaze_3d_z", "por_z"])
-
-    work = trim_to_eeg_duration(df.copy(), time_col=time_col, eeg_duration_s=eeg_duration_s, fs=fs)
-    n_total = len(work)
-    if n_total == 0:
-        return {
-            "duration_s": 0.0,
-            "n_samples": 0,
-            "missing_pct": 100.0,
-            "valid_pupil": np.empty(0, dtype=float),
-            "valid_xyz": np.empty((0, 3), dtype=float),
-        }
-
-    duration_s = compute_duration_s(work, time_col=time_col, fs=fs)
-    invalid = pd.Series(False, index=work.index)
-    if code_col is not None:
-        codes = pd.to_numeric(work[code_col], errors="coerce")
-        invalid |= codes.isin(INVALID_GAZE_CODES) | codes.isna()
-
-    pupil_series = None
-    if pupil_col is not None:
-        pupil_series = pd.to_numeric(work[pupil_col], errors="coerce")
-        invalid |= (pupil_series <= 0) | pupil_series.isna()
-
-    xyz_cols = [c for c in(gx_col, gy_col, gz_col) if c is not None]
-    xyz_df = None
-    if len(xyz_cols) == 3:
-        xyz_df = work[xyz_cols].apply(pd.to_numeric, errors="coerce")
-        invalid |= xyz_df.isna().any(axis=1)
-
-    missing_pct = round(float(100.0 * invalid.mean()), 2)
-    valid_mask = ~invalid
-
-    valid_pupil = (
-        pupil_series.loc[valid_mask].to_numpy(dtype=float)
-        if pupil_series is not None and valid_mask.any()
-        else np.empty(0, dtype=float)
-    )
-
-    valid_xyz = (
-        xyz_df.loc[valid_mask].to_numpy(dtype=float)
-        if xyz_df is not None and valid_mask.any()
-        else np.empty((0, 3), dtype=float)
-    )
-
-    return {
-        "duration_s": duration_s,
-        "n_samples": n_total,
-        "missing_pct": missing_pct,
-        "valid_pupil": valid_pupil,
-        "valid_xyz": valid_xyz,
-    }
-
-def preprocess_eye(eye_csv_path: Path, fs: float, eeg_duration_s: float | None = None) -> dict:
-    df = load_eye_csv(eye_csv_path)
-    return preprocess_eye_df(df=df, fs=fs, eeg_duration_s=eeg_duration_s)
+def preprocess_eye(eye_csv_path, fs: float = EYE_FS_HZ, eeg_duration_s: float | None = None) -> dict:
+    return preprocess_eye_df(load_eye_csv(eye_csv_path), fs=fs, eeg_duration_s=eeg_duration_s)
