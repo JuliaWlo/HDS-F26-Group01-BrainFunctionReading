@@ -1,8 +1,8 @@
 # HDS-F26-Group01-BrainFunctionReading
 
 ## Group members
-- Julia
-- Mariana
+- Julia Wlodarska
+- Mariana Pal
 
 ## Project topic and research question
 
@@ -96,7 +96,28 @@ docker run --rm -v "$(pwd)/data:/app/data" -v "$(pwd)/results:/app/results" hds-
 
 ## Results
 
-_To be completed once the correlation and modelling steps are finished._ Preliminary (n = 25, attempts averaged): age vs performance r = -0.39 (p = 0.053) in Match board 2 and r = -0.16 (p = 0.44) in Match board 3, in the same direction and of similar size to the paper (-0.40 and -0.14).
+All tables and figures are in `results/`. We use 25 participants and 207 trials (197 with EEG, 173 with eye-gaze, 163 with both), with one row per participant and task (attempts averaged).
+
+**Age and performance.** Older participants scored lower in both tasks, but the association is weak and not significant: r = -0.39 (p = 0.054) in Match board 2 and r = -0.16 (p = 0.44) in Match board 3. This is very close to the paper (-0.40 and -0.14), and both paper values lie inside our 95% confidence intervals. Match board 3 was harder (mean score 61 vs 75).
+
+**Workload markers.** The EEG marker (frontal theta / parietal alpha) was not clearly related to age (r = 0.19 in both tasks) or performance (r = 0.29 and -0.02, all p > 0.17). Pupil diameter was not related to performance (r = -0.11 and -0.13), but pupils were smaller in older participants (r = -0.49 and -0.52, p about 0.01). After correcting for the 10 tests this is only borderline (q = 0.08).
+
+**Prediction.** Mean absolute error (MAE, score points) with cross-validation grouped by participant:
+
+| Model | MAE |
+|---|---|
+| Mean baseline | 11.9 |
+| Task only | 10.2 |
+| Age only (linear regression) | 9.9 |
+| Physiology only (linear regression / tree) | 11.8 / 12.6 |
+| Age + physiology (linear regression / tree) | 11.0 / 13.0 |
+
+Only age helped, and only a little. Physiology did not beat the mean baseline, and adding it to age made the predictions worse. The error changes by about 3-5 points between folds, so small differences between models mean nothing.
+
+**Age groups.** Younger participants (<= 33 years, n = 13) scored higher than older ones (n = 12) in Match board 2 (79 vs 71, d = -0.66, p = 0.14), but hardly in Match board 3 (62 vs 60, p = 0.72). The EEG marker did not differ clearly between the groups. One correlation stood out, the marker vs score in younger participants in Match board 2 (r = 0.66, p = 0.019). It is 1 of 18 uncorrected tests with n = 12, so it is probably chance. The age-only model made similar errors in both groups (MAE 10.1 younger, 9.6 older).
+
+**Conclusion.** In our small sample only age is related to performance, in the same direction and size as the paper, but it is not significant. The EEG and eye-gaze markers did not help to explain or predict performance, so we cannot show that they work as a proxy for cognitive workload here. Pupil size mainly reflects age. This is not proof of no effect, because n = 25 is small.
+
 
 ## Differences from the paper
 
