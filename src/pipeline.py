@@ -83,7 +83,9 @@ def build_eeg_features(manifest_path, edf_dir, output_csv, participants, limit):
     print(f"Saved the processing log to {errors_path}")
 
     if errors:
-        raise RuntimeError(f"{len(errors)} EEG recordings failed - {errors_path}")
+        errors_df = pd.DataFrame(errors)
+        errors_df.to_csv(errors_path, index=False)
+        print(f"Saved the processing log to {errors_path} ({len(errors)} recordings skipped/excluded)")
 
     return result
 

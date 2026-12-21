@@ -1,1 +1,12 @@
 record_id,error
+9_5_1,ValueError: No channels supplied to apply the reference to
+9_5_2,ValueError: No channels supplied to apply the reference to
+9_6_1,ValueError: No channels supplied to apply the reference to
+9_6_2,ValueError: No channels supplied to apply the reference to
+9_6_4,ValueError: No channels supplied to apply the reference to
+18_6_7,ValueError: No channels supplied to apply the reference to
+21_5_1,ValueError: No channels supplied to apply the reference to
+21_6_1,ValueError: No channels supplied to apply the reference to
+21_6_2,ValueError: No channels supplied to apply the reference to
+21_6_3,ValueError: No channels supplied to apply the reference to
+21_6_4,ValueError: No channels supplied to apply the reference to

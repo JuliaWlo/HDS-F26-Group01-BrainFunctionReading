@@ -59,6 +59,9 @@ def detect_flat_channels(raw, win_s = 5):
     flat = win_std < 0.05 * np.median(win_std)
     flat_channels = [ch for ch, row in zip(ch_names, flat) if row.mean() > 0.5]
 
+    chan_med_std = np.median(win_std, axis=1)
+    too_large = [ch for ch, s in zip(ch_names, chan_med_std) if s > 500]
+    flat_channels = sorted(set(flat_channels) | set(too_large))
     return flat_channels
 
 
@@ -92,7 +95,7 @@ def preprocess_eeg(edf_path):
     flat_channels = detect_flat_channels(raw)
     raw_clean = filter_and_rereference(raw, flat_channels)
 
-    data_uv = raw_clean.get_data() * 1e6 # Convert from volts µV
+    data_uv = raw_clean.get_data() * 1e6 # Convert from volts to µV
     fs = float(raw_clean.info["sfreq"])
     ch_names = raw_clean.ch_names
 

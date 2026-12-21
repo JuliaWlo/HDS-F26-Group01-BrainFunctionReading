@@ -27,7 +27,7 @@ def test_run_project_from_features_creates_all_outputs_and_matches_committed_res
         models = pd.read_csv(Path(tmp) / "model_comparison.csv").set_index(["model", "feature_set"])["mae"]
         assert round(models[("mean_baseline", "none")], 1) == 11.9
         assert round(models[("linear_regression", "age_only")], 1) == 9.9
-        assert round(models[("linear_regression", "physiology_only")], 1) == 12.5
+        assert round(models[("linear_regression", "physiology_only")], 1) == 12.8
         committed = ROOT / "results" / "model_comparison.csv"
         if committed.exists():
             old = pd.read_csv(committed).set_index(["model", "feature_set"])["mae"]

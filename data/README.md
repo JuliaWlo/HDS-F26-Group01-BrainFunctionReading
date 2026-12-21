@@ -39,10 +39,16 @@ Only derived tables (no raw signals) are committed in `data/processed/`.
 
 | File | Produced by |
 |---|---|
-| `manifest.csv`, `download_log.csv` | notebook 02 / `src/download.py` |
+| `manifest.csv` | notebook 01 |
+| `download_log.csv` | `src/download.py` |
 | `eeg_features.csv` | `src/eeg_features.py` via `run_project.py` |
 | `eye_features.csv` | `src/eye_features.py` via `run_project.py` |
-| `multimodal_features.csv` | `src/fusion.py` (one row per participant and task) |
+
+*Note:* `multimodal_features.csv` (one row per participant and task) is written to `results/multimodal_features.csv` by `src/fusion.py`.
+
+## Data quality note (EEG amplitudes)
+
+EDF headers declare `mV` and are converted once to µV (`× 1e6` / `get_data(units="uV")`). Normal recordings show realistic amplitudes after filtering (e.g. `1_5_3.edf`: ~86 µV median std at 0.2–249 Hz, physical range ~2.9 V). A subset of recordings (e.g. `9_5_1.edf`: ~132,000 µV median std, physical range ~30.7 V, with channels reaching 1–6M µV) shows severe saturation/artefacts in the source files; therefore, absolute band powers (µV²) are not interpreted, and downstream analyses rely only on relative powers and ratios.
 
 ## Citations
 

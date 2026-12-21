@@ -23,27 +23,27 @@ decision_tree,age_only,Match board 2,older (> 33 y),12,12,13.733,16.458,-0.048
 decision_tree,age_only,Match board 2,younger (<= 33 y),13,13,8.667,11.319,-0.106
 decision_tree,age_only,Match board 3,older (> 33 y),12,12,10.363,13.959,-0.605
 decision_tree,age_only,Match board 3,younger (<= 33 y),13,13,10.812,13.397,0.027
-linear_regression,physiology_only,both,older (> 33 y),24,12,15.225,22.183,-0.054
-linear_regression,physiology_only,both,younger (<= 33 y),26,13,10.061,12.446,-4.869
-linear_regression,physiology_only,Match board 2,older (> 33 y),12,12,14.162,16.018,4.831
-linear_regression,physiology_only,Match board 2,younger (<= 33 y),13,13,10.85,13.01,-6.673
-linear_regression,physiology_only,Match board 3,older (> 33 y),12,12,16.289,26.974,-4.939
-linear_regression,physiology_only,Match board 3,younger (<= 33 y),13,13,9.272,11.856,-3.064
-decision_tree,physiology_only,both,older (> 33 y),24,12,12.417,15.305,1.573
-decision_tree,physiology_only,both,younger (<= 33 y),26,13,12.403,15.741,-4.276
-decision_tree,physiology_only,Match board 2,older (> 33 y),12,12,14.261,16.236,1.852
+linear_regression,physiology_only,both,older (> 33 y),24,12,15.511,22.774,0.099
+linear_regression,physiology_only,both,younger (<= 33 y),26,13,10.385,12.442,-4.155
+linear_regression,physiology_only,Match board 2,older (> 33 y),12,12,14.178,16.367,4.846
+linear_regression,physiology_only,Match board 2,younger (<= 33 y),13,13,11.134,13.257,-6.154
+linear_regression,physiology_only,Match board 3,older (> 33 y),12,12,16.843,27.739,-4.648
+linear_regression,physiology_only,Match board 3,younger (<= 33 y),13,13,9.636,11.568,-2.157
+decision_tree,physiology_only,both,older (> 33 y),24,12,12.462,15.186,1.314
+decision_tree,physiology_only,both,younger (<= 33 y),26,13,12.47,15.796,-3.873
+decision_tree,physiology_only,Match board 2,older (> 33 y),12,12,13.568,15.665,1.158
 decision_tree,physiology_only,Match board 2,younger (<= 33 y),13,13,14.359,16.951,-8.522
-decision_tree,physiology_only,Match board 3,older (> 33 y),12,12,10.573,14.314,1.294
-decision_tree,physiology_only,Match board 3,younger (<= 33 y),13,13,10.447,14.429,-0.03
-linear_regression,multimodal_fusion,both,older (> 33 y),24,12,12.58,17.177,-2.063
-linear_regression,multimodal_fusion,both,younger (<= 33 y),26,13,9.939,12.143,-2.15
-linear_regression,multimodal_fusion,Match board 2,older (> 33 y),12,12,12.099,14.538,1.699
-linear_regression,multimodal_fusion,Match board 2,younger (<= 33 y),13,13,8.881,10.993,-3.68
-linear_regression,multimodal_fusion,Match board 3,older (> 33 y),12,12,13.062,19.462,-5.825
-linear_regression,multimodal_fusion,Match board 3,younger (<= 33 y),13,13,10.998,13.194,-0.62
-decision_tree,multimodal_fusion,both,older (> 33 y),24,12,11.98,14.994,1.114
-decision_tree,multimodal_fusion,both,younger (<= 33 y),26,13,12.019,15.607,-3.857
-decision_tree,multimodal_fusion,Match board 2,older (> 33 y),12,12,13.387,15.644,0.933
+decision_tree,physiology_only,Match board 3,older (> 33 y),12,12,11.357,14.692,1.47
+decision_tree,physiology_only,Match board 3,younger (<= 33 y),13,13,10.581,14.55,0.777
+linear_regression,multimodal_fusion,both,older (> 33 y),24,12,12.534,17.887,-2.464
+linear_regression,multimodal_fusion,both,younger (<= 33 y),26,13,9.943,12.206,-1.277
+linear_regression,multimodal_fusion,Match board 2,older (> 33 y),12,12,12.184,14.995,1.304
+linear_regression,multimodal_fusion,Match board 2,younger (<= 33 y),13,13,9.287,11.745,-2.89
+linear_regression,multimodal_fusion,Match board 3,older (> 33 y),12,12,12.885,20.373,-6.233
+linear_regression,multimodal_fusion,Match board 3,younger (<= 33 y),13,13,10.598,12.651,0.337
+decision_tree,multimodal_fusion,both,older (> 33 y),24,12,12.025,14.873,0.855
+decision_tree,multimodal_fusion,both,younger (<= 33 y),26,13,12.087,15.663,-3.454
+decision_tree,multimodal_fusion,Match board 2,older (> 33 y),12,12,12.693,15.051,0.24
 decision_tree,multimodal_fusion,Match board 2,younger (<= 33 y),13,13,13.592,16.703,-7.684
-decision_tree,multimodal_fusion,Match board 3,older (> 33 y),12,12,10.573,14.314,1.294
-decision_tree,multimodal_fusion,Match board 3,younger (<= 33 y),13,13,10.447,14.429,-0.03
+decision_tree,multimodal_fusion,Match board 3,older (> 33 y),12,12,11.357,14.692,1.47
+decision_tree,multimodal_fusion,Match board 3,younger (<= 33 y),13,13,10.581,14.55,0.777
