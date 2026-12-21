@@ -1,0 +1,19 @@
+task,subset,x,y,n,pearson_r,ci_low,ci_high,pearson_p,spearman_rho,spearman_p
+Match board 2,all,age,score,25,-0.391,-0.681,0.005,0.053,-0.321,0.118
+Match board 2,all,marker,score,24,0.289,-0.129,0.62,0.17,0.271,0.201
+Match board 2,all,age,marker,24,0.189,-0.232,0.55,0.377,0.19,0.373
+Match board 2,older (> 33 y),age,score,12,-0.408,-0.795,0.217,0.188,-0.373,0.233
+Match board 2,older (> 33 y),marker,score,12,0.024,-0.558,0.59,0.941,0.119,0.713
+Match board 2,older (> 33 y),age,marker,12,0.031,-0.553,0.595,0.923,-0.07,0.828
+Match board 2,younger (<= 33 y),age,score,13,0.161,-0.428,0.654,0.6,0.238,0.435
+Match board 2,younger (<= 33 y),marker,score,12,0.661,0.141,0.895,0.019,0.739,0.006
+Match board 2,younger (<= 33 y),age,marker,12,0.353,-0.277,0.771,0.261,0.209,0.515
+Match board 3,all,age,score,25,-0.161,-0.523,0.25,0.441,-0.138,0.51
+Match board 3,all,marker,score,25,-0.022,-0.414,0.376,0.915,0.005,0.98
+Match board 3,all,age,marker,25,0.192,-0.22,0.546,0.358,0.338,0.098
+Match board 3,older (> 33 y),age,score,12,-0.197,-0.692,0.425,0.54,-0.309,0.328
+Match board 3,older (> 33 y),marker,score,12,-0.034,-0.596,0.55,0.916,0.007,0.983
+Match board 3,older (> 33 y),age,marker,12,0.1,-0.503,0.637,0.757,0.004,0.991
+Match board 3,younger (<= 33 y),age,score,13,0.038,-0.524,0.577,0.903,-0.008,0.978
+Match board 3,younger (<= 33 y),marker,score,13,0.004,-0.549,0.553,0.991,0.132,0.668
+Match board 3,younger (<= 33 y),age,marker,13,0.266,-0.334,0.713,0.38,0.028,0.928

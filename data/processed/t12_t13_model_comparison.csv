@@ -1,0 +1,9 @@
+model,feature_set,n_features,n_rows,n_participants,n_splits,mae,rmse,mae_fold_sd,rmse_fold_sd,mae_task5,rmse_task5,mae_task6,rmse_task6,mae_vs_mean_baseline_pct,rmse_vs_mean_baseline_pct
+mean_baseline,none,0,50,25,5,11.856,14.222,2.859,2.882,13.009,14.998,10.702,13.401,0.0,0.0
+task_mean_baseline,task_only,0,50,25,5,10.186,12.452,2.725,2.527,11.338,13.306,9.034,11.535,-14.083,-12.445
+linear_regression,age_only,1,50,25,5,9.9,12.058,2.827,2.867,10.088,12.379,9.711,11.729,-16.498,-15.213
+decision_tree,age_only,1,50,25,5,10.848,13.847,3.413,3.785,11.099,14.023,10.596,13.669,-8.503,-2.633
+linear_regression,physiology_only,5,50,25,5,12.54,17.798,4.286,7.579,12.44,14.532,12.64,20.551,5.773,25.145
+decision_tree,physiology_only,5,50,25,5,12.41,15.533,3.068,3.609,14.312,16.612,10.507,14.374,4.673,9.223
+linear_regression,multimodal_fusion,6,50,25,5,11.207,14.775,5.259,6.288,10.425,12.818,11.988,16.502,-5.473,3.894
+decision_tree,multimodal_fusion,6,50,25,5,12.0,15.316,3.391,3.651,13.494,16.203,10.507,14.374,1.22,7.696

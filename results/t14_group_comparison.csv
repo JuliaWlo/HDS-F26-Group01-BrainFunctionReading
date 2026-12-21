@@ -1,0 +1,5 @@
+task,variable,group_1,n_1,group_2,n_2,mean_1,mean_2,cohens_d,mannwhitney_p
+Match board 2,score,older (> 33 y),12,younger (<= 33 y),13,70.71,79.282,-0.655,0.142
+Match board 2,marker,older (> 33 y),12,younger (<= 33 y),12,3.275,2.917,0.247,0.47
+Match board 3,score,older (> 33 y),12,younger (<= 33 y),13,59.638,62.452,-0.239,0.724
+Match board 3,marker,older (> 33 y),12,younger (<= 33 y),13,3.368,2.964,0.259,0.097
