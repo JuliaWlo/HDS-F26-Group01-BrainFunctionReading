@@ -37,7 +37,7 @@ def load_eye_csv(eye_csv_path) -> pd.DataFrame:
 def preprocess_eye_df(df: pd.DataFrame, fs: float = EYE_FS_HZ, eeg_duration_s: float | None = None) -> dict:
     """Mask invalid samples, align the duration with the EEG recording and return clean signals.
 
-    Returns a dict with ``pupil`` (n,), ``xyz`` (n, 3), ``code`` (n,) (invalid samples = 0), ``valid`` (n,)
+    Returns a dict with pupil (n,), xyz (n, 3), code (n,) (invalid samples = 0), valid (n,)
     plus durations. Nothing is interpolated: invalid samples stay NaN.
     """
     raw_duration_s = len(df) / fs

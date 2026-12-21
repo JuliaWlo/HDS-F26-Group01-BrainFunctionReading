@@ -9,7 +9,7 @@ import pandas as pd
 TASK_NAMES = {5: "Match board 2", 6: "Match board 3"}
 
 
-def run_cohort_audit(manifest_path="data/processed/manifest.csv", out_dir="outputs"):
+def run_cohort_audit(manifest_path="data/processed/manifest.csv", out_dir="results"):    
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -45,11 +45,11 @@ def run_cohort_audit(manifest_path="data/processed/manifest.csv", out_dir="outpu
     summary.to_csv(out / "cohort_summary.csv", index=False)
 
     by_p = (df.groupby("participant_id")
-              .agg(age=("age", "first"), gender=("gender", "first"), n_trials=("record_id", "count"),
-                   n_eeg=("has_eeg", "sum"), n_eye=("has_eye", "sum"), n_both=("has_both", "sum"),
-                   n_task5=("task_id", lambda s: int((s == 5).sum())),
-                   n_task6=("task_id", lambda s: int((s == 6).sum())))
-              .reset_index())
+                .agg(age=("age", "first"), gender=("gender", "first"), n_trials=("record_id", "count"),
+                    n_eeg=("has_eeg", "sum"), n_eye=("has_eye", "sum"), n_both=("has_both", "sum"),
+                    n_task5=("task_id", lambda s: int((s == 5).sum())),
+                    n_task6=("task_id", lambda s: int((s == 6).sum())))
+                .reset_index())
     by_p.to_csv(out / "cohort_by_participant.csv", index=False)
 
     fig, axes = plt.subplots(1, 3, figsize=(15, 4))

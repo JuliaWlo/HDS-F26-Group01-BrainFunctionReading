@@ -1,3 +1,0 @@
-task,n,our_pearson_r,ci_low,ci_high,p,rho,paper_r,paper_r_inside_our_ci,same_sign_as_paper,difference_to_paper
-Match board 2,25,-0.3907,-0.6808,0.0052,0.0535,-0.3209,-0.4,True,True,0.0093
-Match board 3,25,-0.1612,-0.523,0.2498,0.4414,-0.1383,-0.14,True,True,-0.0212

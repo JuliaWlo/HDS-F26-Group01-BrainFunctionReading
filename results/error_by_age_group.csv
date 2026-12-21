@@ -1,0 +1,49 @@
+model,feature_set,task,age_group,n_rows,n_participants,mae,rmse,bias
+mean_baseline,none,both,older (> 33 y),24,12,11.157,13.882,2.968
+mean_baseline,none,both,younger (<= 33 y),26,13,12.501,14.528,-2.74
+mean_baseline,none,Match board 2,older (> 33 y),12,12,11.728,14.086,-2.567
+mean_baseline,none,Match board 2,younger (<= 33 y),13,13,14.191,15.792,-11.155
+mean_baseline,none,Match board 3,older (> 33 y),12,12,10.586,13.675,8.504
+mean_baseline,none,Match board 3,younger (<= 33 y),13,13,10.81,13.142,5.675
+task_mean_baseline,task_only,both,older (> 33 y),24,12,10.215,12.871,2.969
+task_mean_baseline,task_only,both,younger (<= 33 y),26,13,10.16,12.051,-2.74
+task_mean_baseline,task_only,Match board 2,older (> 33 y),12,12,12.494,14.615,4.434
+task_mean_baseline,task_only,Match board 2,younger (<= 33 y),13,13,10.271,11.971,-4.093
+task_mean_baseline,task_only,Match board 3,older (> 33 y),12,12,7.935,10.852,1.503
+task_mean_baseline,task_only,Match board 3,younger (<= 33 y),13,13,10.048,12.131,-1.387
+linear_regression,age_only,both,older (> 33 y),24,12,9.645,11.988,0.152
+linear_regression,age_only,both,younger (<= 33 y),26,13,10.134,12.122,-0.139
+linear_regression,age_only,Match board 2,older (> 33 y),12,12,10.587,13.033,1.618
+linear_regression,age_only,Match board 2,younger (<= 33 y),13,13,9.628,11.742,-1.492
+linear_regression,age_only,Match board 3,older (> 33 y),12,12,8.703,10.843,-1.313
+linear_regression,age_only,Match board 3,younger (<= 33 y),13,13,10.641,12.491,1.214
+decision_tree,age_only,both,older (> 33 y),24,12,12.048,15.26,-0.326
+decision_tree,age_only,both,younger (<= 33 y),26,13,9.74,12.401,-0.04
+decision_tree,age_only,Match board 2,older (> 33 y),12,12,13.733,16.458,-0.048
+decision_tree,age_only,Match board 2,younger (<= 33 y),13,13,8.667,11.319,-0.106
+decision_tree,age_only,Match board 3,older (> 33 y),12,12,10.363,13.959,-0.605
+decision_tree,age_only,Match board 3,younger (<= 33 y),13,13,10.812,13.397,0.027
+linear_regression,physiology_only,both,older (> 33 y),24,12,15.225,22.183,-0.054
+linear_regression,physiology_only,both,younger (<= 33 y),26,13,10.061,12.446,-4.869
+linear_regression,physiology_only,Match board 2,older (> 33 y),12,12,14.162,16.018,4.831
+linear_regression,physiology_only,Match board 2,younger (<= 33 y),13,13,10.85,13.01,-6.673
+linear_regression,physiology_only,Match board 3,older (> 33 y),12,12,16.289,26.974,-4.939
+linear_regression,physiology_only,Match board 3,younger (<= 33 y),13,13,9.272,11.856,-3.064
+decision_tree,physiology_only,both,older (> 33 y),24,12,12.417,15.305,1.573
+decision_tree,physiology_only,both,younger (<= 33 y),26,13,12.403,15.741,-4.276
+decision_tree,physiology_only,Match board 2,older (> 33 y),12,12,14.261,16.236,1.852
+decision_tree,physiology_only,Match board 2,younger (<= 33 y),13,13,14.359,16.951,-8.522
+decision_tree,physiology_only,Match board 3,older (> 33 y),12,12,10.573,14.314,1.294
+decision_tree,physiology_only,Match board 3,younger (<= 33 y),13,13,10.447,14.429,-0.03
+linear_regression,multimodal_fusion,both,older (> 33 y),24,12,12.58,17.177,-2.063
+linear_regression,multimodal_fusion,both,younger (<= 33 y),26,13,9.939,12.143,-2.15
+linear_regression,multimodal_fusion,Match board 2,older (> 33 y),12,12,12.099,14.538,1.699
+linear_regression,multimodal_fusion,Match board 2,younger (<= 33 y),13,13,8.881,10.993,-3.68
+linear_regression,multimodal_fusion,Match board 3,older (> 33 y),12,12,13.062,19.462,-5.825
+linear_regression,multimodal_fusion,Match board 3,younger (<= 33 y),13,13,10.998,13.194,-0.62
+decision_tree,multimodal_fusion,both,older (> 33 y),24,12,11.98,14.994,1.114
+decision_tree,multimodal_fusion,both,younger (<= 33 y),26,13,12.019,15.607,-3.857
+decision_tree,multimodal_fusion,Match board 2,older (> 33 y),12,12,13.387,15.644,0.933
+decision_tree,multimodal_fusion,Match board 2,younger (<= 33 y),13,13,13.592,16.703,-7.684
+decision_tree,multimodal_fusion,Match board 3,older (> 33 y),12,12,10.573,14.314,1.294
+decision_tree,multimodal_fusion,Match board 3,younger (<= 33 y),13,13,10.447,14.429,-0.03

@@ -139,10 +139,10 @@ def run(multimodal_csv="data/processed/multimodal_features.csv", output_dir="res
     out = Path(output_dir); out.mkdir(parents=True, exist_ok=True)
     table = pd.read_csv(multimodal_csv)
     primary = primary_correlations(table)
-    primary.round(4).to_csv(out / "t11_primary_correlations.csv", index=False)
-    paper_comparison(primary).round(4).to_csv(out / "t11_paper_comparison.csv", index=False)
-    scatter_plots(table, primary, out / "t11_scatter_plots.png")
-    heatmaps(table, out / "t11_fdr_heatmaps.png")
+    primary.round(4).to_csv(out / "primary_correlations.csv", index=False)
+    paper_comparison(primary).round(4).to_csv(out / "paper_comparison.csv", index=False)
+    scatter_plots(table, primary, out / "scatter_plots.png")
+    heatmaps(table, out / "fdr_heatmaps.png")
     print(primary[["task", "x", "y", "n", "r", "ci_low", "ci_high", "p", "q_fdr_primary"]].round(3).to_string(index=False))
     return primary
 

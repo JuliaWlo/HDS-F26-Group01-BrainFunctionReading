@@ -76,13 +76,13 @@ def compute_band_powers(clean_windows, fs):
     mean_psd = psd.mean(axis=0)
 
     total_mask = (freqs >= TOTAL_BAND[0]) & (freqs <= TOTAL_BAND[1])
-    total_power = np.trapezoid(mean_psd[:, total_mask], freqs[total_mask], axis=-1)
+    total_power = trapezoid(mean_psd[:, total_mask], freqs[total_mask], axis=-1)
     total_power = np.where(total_power > 0, total_power, np.nan)
 
     band_powers = {}
     for band_name, (f_low, f_high) in BANDS.items():
         mask = (freqs >= f_low) & (freqs <= f_high)
-        abs_pow = np.trapezoid(mean_psd[:, mask], freqs[mask], axis=-1)
+        abs_pow = trapezoid(mean_psd[:, mask], freqs[mask], axis=-1)
         rel_pow = abs_pow / total_power
         band_powers[f"{band_name}_abs"] = abs_pow
         band_powers[f"{band_name}_rel"] = rel_pow

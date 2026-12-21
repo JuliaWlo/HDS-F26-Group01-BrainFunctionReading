@@ -1,7 +1,6 @@
 """EEG feature extraction and diagnostic figures."""
 
 from pathlib import Path
-from unittest import result
 
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -123,7 +122,7 @@ def make_figures(features_df: pd.DataFrame, figures_dir: Path) -> None:
     plt.close(fig)
 
 
-###Eye gaze reading
+# Eye gaze reading
 
 def _resolve_eye_csv_path(metadata: pd.Series, eye_dir: Path, record_id: str) -> Path | None:
     """Find the eye-gaze CSV path from manifest columns or fallback naming in eye_dir."""

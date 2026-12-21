@@ -87,16 +87,37 @@ def subgroup_correlations(table, group_col="age_group"):
     return pd.DataFrame(rows).round(3)
 
 
-def error_by_subgroup(predictions, table, group_col="age_group"):
-    """For the modelling part (partner): predictions needs participant_id, task_id, y_true, y_pred.
-    Reports MAE / RMSE / mean signed error per age group (signed error > 0 = overestimation)."""
-    meta = table[["participant_id", "task_id", group_col]].drop_duplicates()
-    d = predictions.merge(meta, on=["participant_id", "task_id"], how="left")
-    d["err"] = d["y_pred"] - d["y_true"]
-    out = d.groupby(["task_id", group_col]).agg(
-        n_participants=("participant_id", "nunique"), mae=("err", lambda e: e.abs().mean()),
-        rmse=("err", lambda e: np.sqrt((e ** 2).mean())), bias=("err", "mean")).reset_index()
-    return out.round(3)
+def error_by_subgroup(oof_csv, participant_table_csv):
+    """Prediction error of every model per age group, from the out-of-fold predictions of src/modeling.py.
+
+    oof_csv: oof_predictions.csv (columns participant_id, task_id, score and one 'model|feature_set' column per model).
+    participant_table_csv: participant_level_table.csv (gives the age group of each participant).
+    Signed error = prediction - true score (> 0: overestimation). Reported for both tasks together and for each task."""
+    
+    oof = pd.read_csv(oof_csv)
+    groups = pd.read_csv(participant_table_csv)[["participant_id", "task_id", "age_group"]].drop_duplicates()
+    d = oof.merge(groups, on=["participant_id", "task_id"], how="left")
+    rows = []
+    for col in [c for c in d.columns if "|" in c]:
+        model, feature_set = col.split("|")
+        d["err"] = d[col] - d["score"]
+        for task_label, dt in [("both", d)] + [(TASK_NAMES.get(t, t), g) for t, g in d.groupby("task_id")]:
+            for grp, dg in dt.groupby("age_group"):
+                rows.append(    {"model": model, "feature_set": feature_set, "task": task_label, "age_group": grp,
+                                "n_rows": len(dg), "n_participants": dg["participant_id"].nunique(),
+                                "mae": dg["err"].abs().mean(), "rmse": float(np.sqrt((dg["err"] ** 2).mean())),
+                                "bias": dg["err"].mean()})
+    return pd.DataFrame(rows).round(3)
+
+
+def run_errors(oof_csv, participant_table_csv, out_dir="results"):
+    """Needs modeling.run() to have written the out-of-fold predictions. Writes error_by_age_group.csv."""
+    from pathlib import Path
+    out = Path(out_dir)
+    errors = error_by_subgroup(oof_csv, participant_table_csv)
+    errors.to_csv(out / "error_by_age_group.csv", index=False)
+    print(errors[errors["task"] == "both"][["model", "feature_set", "age_group", "n_participants", "mae", "rmse", "bias"]].to_string(index=False))
+    return errors
 
 
 def plot_groups(table, path, group_col="age_group"):
@@ -130,10 +151,10 @@ def run(manifest_path="data/processed/manifest.csv", features_path="data/process
     table, cut = add_age_group(build_participant_table(manifest, features))
     desc, comp, corr = describe_groups(table), compare_groups(table), subgroup_correlations(table)
     table.to_csv(out / "participant_level_table.csv", index=False)
-    desc.to_csv(out / "t14_group_descriptives.csv", index=False)
-    comp.to_csv(out / "t14_group_comparison.csv", index=False)
-    corr.to_csv(out / "t14_subgroup_correlations.csv", index=False)
-    plot_groups(table, out / "t14_age_groups.png")
+    desc.to_csv(out / "group_descriptives.csv", index=False)
+    comp.to_csv(out / "group_comparison.csv", index=False)
+    corr.to_csv(out / "subgroup_correlations.csv", index=False)
+    plot_groups(table, out / "age_groups.png")
     return table, cut, desc, comp, corr
 
 
