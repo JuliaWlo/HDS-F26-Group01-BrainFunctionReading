@@ -19,24 +19,23 @@ The paper (26 participants) reports a negative but non-significant correlation b
 3. **Prediction:** can performance be predicted from age, from physiological features or from both, evaluated without data leakage (cross-validation grouped by participant) and compared with a mean-only baseline?
 4. **Subgroups and bias:** are the associations and the prediction errors similar in younger and older participants (median split by age)?
 
-
 ## Dataset overview
 
-* **Title:** Electroencephalogram and eye-gaze datasets for robot-assisted surgery performance evaluation
-* **Source / URL:** [PhysioNet (v1.0.0)](https://physionet.org/content/eeg-eye-gaze-data/1.0.0/)
-* **Access type:** Open access (Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International)
-* **Records:** participants performing 27 robotic surgery tasks (da Vinci simulator), comprising 1,636 EEG recordings and 1,559 eye-gaze tracking files.
-* **Our subset (Match board 2 and 3):** 25 participants (the paper reports 26), 207 trials, of which 197 have EEG, 173 have eye-gaze data and 163 have both. Ages 20-67 (mean 35.5, median 33).
+- **Title:** Electroencephalogram and eye-gaze datasets for robot-assisted surgery performance evaluation
+- **Source / URL:** [PhysioNet (v1.0.0)](https://physionet.org/content/eeg-eye-gaze-data/1.0.0/)
+- **Access type:** Open access (Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International)
+- **Records:** participants performing 27 robotic surgery tasks (da Vinci simulator), comprising 1,636 EEG recordings and 1,559 eye-gaze tracking files.
+- **Our subset (Match board 2 and 3):** 25 participants (the paper reports 26), 207 trials, of which 197 have EEG (186 usable after quality control), 173 have eye-gaze data and 163 have both. Ages 20-67 (mean 35.5, median 33).
 
 ### Modalities and signal specifications
-* **EEG modalities:** EEG acquired via AntNeuro headset (`.edf` format) at 500 Hz. Each file has 124 EEG channels plus EOG channels (4, or 2 bipolar ones in 25 files); channels are selected by name because their order differs between files. The paper excludes 8 channels (F8, POz, AF4, AF8, F6, FC3, M1, M2), leaving 116.
-* **Eye-Gaze tracking:** Binocular gaze tracking collected with Tobii eyeglasses (`.csv` format) at 50 Hz.
+- **EEG modalities:** EEG acquired via AntNeuro headset (`.edf` format) at 500 Hz. Each file has 124 EEG channels plus EOG channels (4, or 2 bipolar ones in 25 files); channels are selected by name because their order differs between files. The paper excludes 8 channels (F8, POz, AF4, AF8, F6, FC3, M1, M2), leaving 116.
+- **Eye-Gaze tracking:** Binocular gaze tracking collected with Tobii eyeglasses (`.csv` format) at 50 Hz.
 
 ### Annotations and labels
-* **Performance scores:** Task performance score (scale: 0-100) per try/task, along with participant demographics (age, gender, dominant hand) in `PerformanceScores.csv`.
-* **Task structure:** 27 tasks spanning 6 da Vinci Skills Simulator modules.
-* **Eye movement categories:** Fixation (1), Saccade (2), Eye not found / unknown (0 or 3).
-* **Experience levels:** the dataset page describes robot-assisted surgery (RAS) experience from novice (0 h) to expert (>1000 h), but `PerformanceScores.csv` has no experience column, so experience cannot be used in our analysis. There is also no SURG-TLX questionnaire.
+- **Performance scores:** Task performance score (scale: 0-100) per try/task, along with participant demographics (age, gender, dominant hand) in `PerformanceScores.csv`.
+- **Task structure:** 27 tasks spanning 6 da Vinci Skills Simulator modules.
+- **Eye movement categories:** Fixation (1), Saccade (2), Eye not found / unknown (0 or 3).
+- **Experience levels:** the dataset page describes robot-assisted surgery (RAS) experience from novice (0 h) to expert (>1000 h), but `PerformanceScores.csv` has no experience column, so experience cannot be used in our analysis. There is also no SURG-TLX questionnaire.
 
 ### Data access
 Raw data are not stored in this repository. Full download instructions, licence and citations are in `data/README.md`. Download `PerformanceScores.csv` and `Table1.csv` from the PhysioNet page into `data/raw/`, then run:
@@ -101,11 +100,11 @@ The main result (age vs performance, r = -0.39 / -0.16 versus the paper's -0.40 
 
 ## Results
 
-All tables and figures are in `results/`. We use 25 participants and 207 trials (197 with EEG, 173 with eye-gaze, 163 with both), with one row per participant and task (attempts averaged).
+All tables and figures are in `results/`. We use 25 participants and 207 trials (197 with EEG; EEG features exist for 186 of 197 recordings after quality control, 173 with eye-gaze, 163 with both), with one row per participant and task (attempts averaged).
 
 **Age and performance.** Older participants scored lower in both tasks, but the association is weak and not significant: r = -0.39 (p = 0.053) in Match board 2 and r = -0.16 (p = 0.44) in Match board 3. This is very close to the paper (-0.40 and -0.14), and both paper values lie inside our 95% confidence intervals. Match board 3 was harder (mean score 61 vs 75).
 
-**Workload markers.** The EEG marker (frontal theta / parietal alpha) was not related to age (r = -0.01 and -0.06, n = 23 / 22) or performance (r = 0.16 and -0.19, all p > 0.39). Pupil diameter was not related to performance (r = -0.11 and -0.13), but pupils were smaller in older participants (r = -0.49 and -0.52, p about 0.01). After correcting for the 10 tests this is only borderline (q = 0.08).
+**Workload markers.** The EEG marker (frontal theta / parietal alpha) was not related to age (r = -0.01 and -0.06, n = 23 / 22) or performance (r = 0.16 and -0.19, all p >= 0.39). Pupil diameter was not related to performance (r = -0.11 and -0.13), but pupils were smaller in older participants (r = -0.49 and -0.52, p about 0.01). After correcting for the 10 tests this is only borderline (q = 0.08).
 
 **Prediction.** Mean absolute error (MAE, score points) with cross-validation grouped by participant:
 
@@ -119,24 +118,22 @@ All tables and figures are in `results/`. We use 25 participants and 207 trials 
 
 Only age helped, and only a little. Physiology did not beat the mean baseline, and adding it to age made the predictions worse. The SD of the MAE across folds is 2.7–5.3 points, so small differences between models are within cross-validation noise.
 
-**Age groups.** Younger participants (<= 33 years, n = 13) scored higher than older ones (n = 12) in Match board 2 (79 vs 71, d = -0.66, p = 0.14), but hardly in Match board 3 (62 vs 60, p = 0.72). The EEG marker did not differ clearly between the groups. One correlation stood out, the marker vs score in younger participants in Match board 2 (r = 0.66, p = 0.019). It is 1 of 18 uncorrected tests with n = 12, so it is probably chance. The age-only model made similar errors in both groups (MAE 10.1 younger, 9.6 older).
+**Age groups.** Younger participants (<= 33 years, n = 13) scored higher than older ones (n = 12) in Match board 2 (79 vs 71, d = -0.66, p = 0.14), but hardly in Match board 3 (62 vs 60, p = 0.72). The EEG marker did not differ clearly between the groups, and none of the 18 within-group correlations reached significance (all p >= 0.19; the largest marker-score association was r = 0.40, p = 0.23 in younger participants in Match board 2, n = 11). The age-only model made similar errors in both groups (MAE 10.1 younger, 9.6 older), whereas the physiology-only linear regression model had larger errors in older than in younger participants (MAE 15.5 vs 10.4).
 
 **Conclusion.** In our small sample only age is related to performance, in the same direction and size as the paper, but it is not significant. The EEG and eye-gaze markers did not help to explain or predict performance, so we cannot show that they work as a proxy for cognitive workload here. Pupil size mainly reflects age. This is not proof of no effect, because n = 25 is small.
-
 
 ## Differences from the paper
 
 - The paper corrects artefacts with blind source separation and topographical PCA (ASA software) plus visual inspection. We explored ICA (MNE-Python) but did not use it: it gave mixing-matrix instability warnings, the number of components that worked varied between recordings and ocular components were not identified consistently. The final pipeline has no ICA, and artefacts are handled only by an automatic window-rejection rule (std > 3x the channel median in more than 10 % of active channels). This rule can miss blinks that affect only a few frontal channels, which may inflate frontal theta.
 - The surface Laplacian is not applied.
-- Artefacts were inspected visually in the paper; we use automatic rules (5 s windows, std > 3x median, > 10 % of channels, near-flat channel rule). These thresholds are our own choices.
+- Artefacts were inspected visually in the paper; we use automatic rules (5 s windows, std > 3x median, > 10 % of channels, near-flat channel rule, median std > 500 µV at 1–40 Hz). These thresholds are our own choices.
 - The paper uses 1 s Kaiser windows with 50 % overlap and we use Welch with 2 s Hann segments.
 - No gamma band, no SURG-TLX (EEG ratio as proxy), 25 instead of 26 participants.
-
 
 ## Explicit deviations
 
 1. **Physiological markers instead of SURG-TLX.** The dataset contains no SURG-TLX ratings, so the EEG workload index (frontal theta / parietal alpha) and eye-gaze markers (pupil diameter, fixation and saccade rates, gaze dispersion) stand in for subjective workload. Correlations with age and performance therefore cannot be compared with the paper's SURG-TLX results; only age vs performance is compared directly.
-2. **Open-source Python preprocessing (ICA explored, not used)** The paper cleaned the EEG with ASA (blind source separation, topographical PCA, visual inspection); we use MNE-Python and scikit-learn with automatic rules (see above for what was and was not applied).
+2. **Open-source Python preprocessing (ICA explored, not used).** The paper cleaned the EEG with ASA (blind source separation, topographical PCA, visual inspection); we use MNE-Python and scikit-learn with automatic rules (see above for what was and was not applied).
 3. **Sensor-space spectral baselines instead of source-space functional brain networks and GLMM-LASSO.** We model performance from channel-level band power and eye-gaze features with Linear Regression and a shallow Decision Tree, grouped cross-validation and a mean baseline, not from functional-network metrics with generalised linear mixed models and LASSO. Our prediction errors are not comparable with the paper's R2.
 4. Eye-gaze features are not part of the paper's models; they are an addition of this project.
 
@@ -144,6 +141,7 @@ Only age helped, and only a little. Physiology did not beat the mean baseline, a
 
 - Small sample (n = 25): a correlation needs |r| >= 0.40 to reach p < 0.05, so non-significant results are not evidence of no association.
 - EDF headers declare mV and are converted once to µV (equivalent to ×1e6 / `get_data(units="uV")`), which yields realistic amplitudes in normal recordings (e.g. `1_5_3.edf`: ~67 µV std at 1–40 Hz). However, a subset of sessions (e.g. `9_5_1.edf`: ~124,500 µV std even at 1–40 Hz) exhibits extreme amplitudes consistent with floating/saturated electrodes or header scaling issues. To prevent these from distorting the analysis, channels with median `std > 500 µV` (at 1–40 Hz) are automatically excluded, which drops 11 completely corrupted recordings (logged in `eeg_processing_errors.csv`). Even so, absolute powers (µV²) are not interpreted, and only relative powers and ratios are used.
+- EEG features exist for 186 of 197 recordings after quality control; among those, 4 have fewer than 40 active channels, 5 have no valid frontal channels, and 7 have no valid parietal channels.
 - Many central/parietal channels near the reference are nearly flat, so the parietal average is mostly right-sided.
 - Blinks that are not caught by the window rule may bias frontal theta (the numerator of our workload proxy).
 - Eye and EEG recordings have no documented synchronisation and often differ in length, so eye features are computed over the whole (EEG-trimmed) eye log, not over matching windows.

@@ -16,8 +16,8 @@ Only derived tables (no raw signals) are committed in `data/processed/`.
 
 1. Create the folder `data/raw/` (it is git-ignored).
 2. Download these two small files from the PhysioNet page ("Files" section, or the URLs below) into `data/raw/`:
-   - `PerformanceScores.csv`: https://physionet.org/files/eeg-eye-gaze-data/1.0.0/PerformanceScores.csv
-   - `Table1.csv`: https://physionet.org/files/eeg-eye-gaze-data/1.0.0/Table1.csv
+  - `PerformanceScores.csv`: https://physionet.org/files/eeg-eye-gaze-data/1.0.0/PerformanceScores.csv
+  - `Table1.csv`: https://physionet.org/files/eeg-eye-gaze-data/1.0.0/Table1.csv
 3. Download the recordings of our subset (Match board 2 and 3, task IDs 5 and 6). The script reads `data/processed/manifest.csv`, writes every file through a `.part` file first and skips complete files:
    ```bash
    python src/download.py                  # everything (about 370 files, several GB)
@@ -48,7 +48,7 @@ Only derived tables (no raw signals) are committed in `data/processed/`.
 
 ## Data quality note (EEG amplitudes)
 
-EDF headers declare `mV` and are converted once to µV (`× 1e6` / `get_data(units="uV")`). Normal recordings show realistic amplitudes after filtering (e.g. `1_5_3.edf`: ~86 µV median std at 0.2–249 Hz, physical range ~2.9 V). A subset of recordings (e.g. `9_5_1.edf`: ~132,000 µV median std, physical range ~30.7 V, with channels reaching 1–6M µV) shows severe saturation/artefacts in the source files; therefore, absolute band powers (µV²) are not interpreted, and downstream analyses rely only on relative powers and ratios.
+EDF headers declare `mV` and are converted once to µV (`× 1e6` / `get_data(units="uV")`). Normal recordings show realistic amplitudes after filtering (e.g. `1_5_3.edf`: ~86 µV median std at 0.2–249 Hz, physical range of channel 0 ~2.9 V). A subset of recordings (e.g. `9_5_1.edf`: ~132,000 µV median std, physical range of channel 0 ~30.7 V, with channels reaching 1–6M µV) shows severe saturation/artefacts in the source files; therefore, channels with median `std > 500 µV` (at 1–40 Hz) are automatically excluded (11 completely corrupted recordings are skipped and logged in `eeg_processing_errors.csv`), absolute band powers (µV²) are not interpreted, and downstream analyses rely only on relative powers and ratios.
 
 ## Citations
 

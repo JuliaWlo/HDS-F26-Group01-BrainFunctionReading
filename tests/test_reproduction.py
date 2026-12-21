@@ -47,6 +47,9 @@ def test_default_eye_folder_matches_download_script():
 
 
 def test_dockerfile_copies_every_table_needed_by_from_features():
-    text = (ROOT / "Dockerfile").read_text()
+    dockerfile = ROOT / "Dockerfile"
+    if not dockerfile.exists():
+        return  # running inside the Docker image itself
+    text = dockerfile.read_text()
     for needed in ("manifest.csv", "eeg_features.csv", "eye_features.csv", "run_project.py", "src/", "requirements.txt"):
         assert needed in text, needed
